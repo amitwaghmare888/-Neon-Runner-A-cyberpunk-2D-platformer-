@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mini-CPU Simulator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="editor-section">
+            <h2>Assembly Editor</h2>
+            <textarea id="code-editor" spellcheck="false">
+MOV R1 10
+MOV R2 5
+ADD R1
+SUB R2
+            </textarea>
+            <div class="controls">
+                <button id="btn-run">Run All</button>
+                <button id="btn-reset">Reset</button>
+            </div>
+        </div>
+
+        <div class="cpu-section">
+            <h2>CPU Registers</h2>
+            <div class="registers">
+                <div class="register"><span>PC</span> <span id="reg-PC" class="val">0</span></div>
+                <div class="register"><span>ACC</span> <span id="reg-ACC" class="val">0</span></div>
+                <div class="register"><span>R1</span> <span id="reg-R1" class="val">0</span></div>
+                <div class="register"><span>R2</span> <span id="reg-R2" class="val">0</span></div>
+                <div class="register"><span>R3</span> <span id="reg-R3" class="val">0</span></div>
+                <div class="register"><span>R4</span> <span id="reg-R4" class="val">0</span></div>
+            </div>
+            
+            <h2>Console Log</h2>
+            <div id="console-log"></div>
+        </div>
+    </div>
+    <script src="script.js"></script>
+</body>
+</html>
