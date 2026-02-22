@@ -1,42 +1,137 @@
 <!DOCTYPE html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Mini-CPU Simulator</title>
-    <link rel="stylesheet" href="style.css">
-</head>
-<body>
-    <div class="container">
-        <div class="editor-section">
-            <h2>Assembly Editor</h2>
-            <textarea id="code-editor" spellcheck="false">
-MOV R1 10
-MOV R2 5
-ADD R1
-SUB R2
-            </textarea>
-            <div class="controls">
-                <button id="btn-run">Run All</button>
-                <button id="btn-reset">Reset</button>
-            </div>
-        </div>
 
-        <div class="cpu-section">
-            <h2>CPU Registers</h2>
-            <div class="registers">
-                <div class="register"><span>PC</span> <span id="reg-PC" class="val">0</span></div>
-                <div class="register"><span>ACC</span> <span id="reg-ACC" class="val">0</span></div>
-                <div class="register"><span>R1</span> <span id="reg-R1" class="val">0</span></div>
-                <div class="register"><span>R2</span> <span id="reg-R2" class="val">0</span></div>
-                <div class="register"><span>R3</span> <span id="reg-R3" class="val">0</span></div>
-                <div class="register"><span>R4</span> <span id="reg-R4" class="val">0</span></div>
-            </div>
-            
-            <h2>Console Log</h2>
-            <div id="console-log"></div>
-        </div>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NEON RUNNER — Cyberpunk Platformer</title>
+  <meta name="description"
+    content="A neon cyberpunk 2D platformer game with enemies, collectibles, and multiple levels built in HTML5 Canvas." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- CANVAS -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- HUD OVERLAY -->
+  <div class="hud" id="hud">
+    <div class="hud-left">
+      <div class="hud-score">
+        <div class="hud-label">SCORE</div>
+        <div class="hud-value" id="hud-score">0</div>
+      </div>
+      <div class="hud-lives" id="hud-lives">
+        <span class="life-icon">♥</span>
+        <span class="life-icon">♥</span>
+        <span class="life-icon">♥</span>
+      </div>
     </div>
-    <script src="script.js"></script>
+    <div class="hud-center">
+      <div class="hud-level" id="hud-level">LEVEL 1</div>
+    </div>
+    <div class="hud-right">
+      <div class="hud-gems">
+        <span class="gem-icon">◆</span>
+        <span class="hud-value" id="hud-gems">0</span>
+      </div>
+      <div class="hud-hi">
+        <div class="hud-label">BEST</div>
+        <div class="hud-value" id="hud-hi">0</div>
+      </div>
+      <button class="hud-pause-btn" id="hud-pause-btn" title="Pause (P)">⏸</button>
+    </div>
+  </div>
+
+  <!-- MAIN MENU -->
+  <div class="screen" id="screen-menu">
+    <div class="screen-bg"></div>
+    <div class="scanlines"></div>
+    <div class="menu-content">
+      <div class="menu-logo">
+        <span class="logo-n">N</span><span class="logo-e">E</span><span class="logo-o">O</span><span
+          class="logo-n2">N</span>
+      </div>
+      <div class="menu-sub">R U N N E R</div>
+      <div class="menu-tagline">CYBERPUNK PLATFORMER</div>
+      <div class="menu-hi">HIGH SCORE: <span id="menu-hi">0</span></div>
+      <button class="menu-btn primary pulse" id="btn-play">▶ PLAY</button>
+      <button class="menu-btn" id="btn-controls">CONTROLS</button>
+      <div class="menu-controls hidden" id="menu-controls">
+        <div class="ctrl-row"><kbd>A</kbd> / <kbd>←</kbd> Move Left</div>
+        <div class="ctrl-row"><kbd>D</kbd> / <kbd>→</kbd> Move Right</div>
+        <div class="ctrl-row"><kbd>W</kbd> / <kbd>↑</kbd> / <kbd>Space</kbd> Jump</div>
+        <div class="ctrl-row"><kbd>W</kbd> twice — Double Jump</div>
+        <div class="ctrl-row"><kbd>P</kbd> — Pause</div>
+        <div class="ctrl-row"><kbd>R</kbd> — Restart (game over)</div>
+      </div>
+      <div class="menu-version">v2.0 · HTML5 Canvas</div>
+    </div>
+    <div class="neon-lines"></div>
+  </div>
+
+  <!-- PAUSE SCREEN -->
+  <div class="screen hidden" id="screen-pause">
+    <div class="pause-box">
+      <div class="pause-title">PAUSED</div>
+      <button class="menu-btn primary" id="btn-resume">▶ RESUME</button>
+      <button class="menu-btn" id="btn-restart-pause">↺ RESTART</button>
+      <button class="menu-btn" id="btn-menu-pause">⌂ MENU</button>
+    </div>
+  </div>
+
+  <!-- GAME OVER SCREEN -->
+  <div class="screen hidden" id="screen-gameover">
+    <div class="go-box">
+      <div class="go-title">GAME OVER</div>
+      <div class="go-score">SCORE: <span id="go-score">0</span></div>
+      <div class="go-hi" id="go-hi-msg"></div>
+      <button class="menu-btn primary" id="btn-restart">↺ TRY AGAIN</button>
+      <button class="menu-btn" id="btn-menu-go">⌂ MENU</button>
+    </div>
+  </div>
+
+  <!-- LEVEL COMPLETE -->
+  <div class="screen hidden" id="screen-levelcomplete">
+    <div class="lc-box">
+      <div class="lc-stars" id="lc-stars">★★★</div>
+      <div class="lc-title">LEVEL COMPLETE!</div>
+      <div class="lc-stats">
+        <div>Score: <span id="lc-score">0</span></div>
+        <div>Gems: <span id="lc-gems">0</span></div>
+        <div>Time: <span id="lc-time">0s</span></div>
+      </div>
+      <button class="menu-btn primary" id="btn-nexlevel">NEXT LEVEL ▶</button>
+    </div>
+  </div>
+
+  <!-- WIN SCREEN -->
+  <div class="screen hidden" id="screen-win">
+    <div class="win-box">
+      <div class="win-title">YOU WIN!</div>
+      <div class="win-sub">ALL LEVELS CLEARED</div>
+      <div class="win-score">FINAL SCORE: <span id="win-score">0</span></div>
+      <div class="win-hi" id="win-hi-msg"></div>
+      <button class="menu-btn primary" id="btn-menu-win">⌂ MAIN MENU</button>
+      <button class="menu-btn" id="btn-play-again">↺ PLAY AGAIN</button>
+    </div>
+  </div>
+
+  <!-- TOUCH CONTROLS (mobile) -->
+  <div class="touch-controls" id="touch-controls">
+    <div class="touch-row">
+      <button class="touch-btn" id="touch-left">◀</button>
+      <button class="touch-btn jump" id="touch-jump">▲</button>
+      <button class="touch-btn" id="touch-right">▶</button>
+      <button class="touch-btn fire" id="touch-shoot">🔥</button>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
 </body>
+
 </html>
